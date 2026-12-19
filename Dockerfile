@@ -1,23 +1,31 @@
 # Stage 1: Build
-FROM maven:3.9.11-eclipse-temurin-25 AS build
+FROM maven:3.10.3-eclipse-temurin-25 AS build
+
 WORKDIR /app
 
-# Copy only pom.xml first for caching dependencies
+# Copy Maven configuration first for better dependency caching
 COPY pom.xml ./
 RUN mvn dependency:go-offline -B
 
-# Copy source
+# Copy application source
 COPY src ./src
 
-# Build without tests
-RUN mvn clean package -DskipTests
+# Package application
+RUN mvn clean package -DskipTests -B
 
 # Stage 2: Runtime
-FROM eclipse-temurin:25-jdk-alpine
+FROM eclipse-temurin:25-jre-alpine
+
 WORKDIR /app
 
-# Copy built jar from build stage
-COPY --from=build /app/target/*.jar app.jar
+# Create a non-root user
+RUN addgroup -S spring && adduser -S spring -G spring
+
+# Copy the executable JAR
+COPY --from=build --chown=spring:spring /app/target/*.jar app.jar
+
+USER spring
 
 EXPOSE 8080
+
 ENTRYPOINT ["java", "-jar", "app.jar"]
