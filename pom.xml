@@ -9,7 +9,7 @@
 	</parent>
 	<groupId>com.anish</groupId>
 	<artifactId>teams</artifactId>
-	<version>1.2.0</version>
+	<version>1.2.1-SNAPSHOT</version>
 	<name>teams</name>
 	<description>Teams channel notification service with webhook</description>
 	<url/>
